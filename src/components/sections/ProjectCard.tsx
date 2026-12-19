@@ -1,12 +1,6 @@
 import Link from "next/link";
-import type { Project, ProjectStatus } from "@/types/portfolio";
-
-const STATUS_LABELS: Record<ProjectStatus, string> = {
-  completed: "Completed",
-  "in-progress": "In Progress",
-  planned: "Planned",
-  archived: "Archived",
-};
+import { PROJECT_STATUS_LABELS } from "@/lib/projects";
+import type { Project } from "@/types/portfolio";
 
 interface ProjectCardProps {
   project: Project;
@@ -21,7 +15,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             {project.category}
           </span>
           <span className="rounded border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground">
-            {STATUS_LABELS[project.status]}
+            {PROJECT_STATUS_LABELS[project.status]}
           </span>
         </div>
 

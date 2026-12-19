@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { MobileMenu } from "@/components/navigation/MobileMenu";
@@ -29,12 +30,16 @@ export function Header() {
           aria-label="Primary navigation"
           className="hidden md:flex md:items-center"
         >
-          <NavLinks orientation="horizontal" />
+          <Suspense fallback={<div className="h-9" />}>
+            <NavLinks orientation="horizontal" />
+          </Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <MobileMenu />
+          <Suspense fallback={null}>
+            <MobileMenu />
+          </Suspense>
         </div>
       </PageContainer>
     </header>

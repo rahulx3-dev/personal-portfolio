@@ -65,6 +65,7 @@ export interface Project {
   architectureOverview?: string;
   implementationDetails?: string[];
   challenges?: ProjectChallenge[];
+  outcome?: string;
   screenshots?: ProjectImage[];
   relatedSlugs?: string[];
 }
