@@ -20,11 +20,18 @@ const siteTitle = siteConfig.name.trim()
   ? `${siteConfig.name} | Portfolio`
   : "Personal Portfolio";
 
+const siteDescription =
+  siteConfig.tagline.trim() || "Personal developer portfolio website.";
+
 export const metadata: Metadata = {
   title: siteTitle,
-  description:
-    siteConfig.tagline.trim() ||
-    "Personal developer portfolio website.",
+  description: siteDescription,
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    type: "website",
+    locale: "en_US",
+  },
 };
 
 const themeInitScript = `
