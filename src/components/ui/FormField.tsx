@@ -17,7 +17,10 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground">
+      <label
+        htmlFor={id}
+        className="block text-[11px] font-medium uppercase tracking-[0.12em] text-foreground"
+      >
         {label}
         {required && (
           <span aria-hidden="true" className="ml-1 text-muted-foreground">
@@ -27,7 +30,11 @@ export function FormField({
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="text-xs text-red-600 dark:text-red-400"
+        >
           {error}
         </p>
       )}

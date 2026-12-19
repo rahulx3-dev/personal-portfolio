@@ -17,19 +17,19 @@ export default function ContactPage() {
   const hasDirectContact = Boolean(email || siteConfig.socialLinks.length > 0);
 
   return (
-    <PageContainer className="space-y-12 py-12 sm:py-16">
-      <header className="max-w-2xl space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+    <PageContainer className="space-y-12 border-x border-border py-12 sm:py-16">
+      <header className="max-w-2xl space-y-3 border-b border-border pb-6">
+        <h1 className="font-display text-4xl uppercase tracking-tight text-display-cream sm:text-5xl">
           Contact
         </h1>
-        <p className="text-base text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground sm:text-base">
           Reach out for project collaborations, opportunities, or technical
           discussions.
         </p>
       </header>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-4">
+        <div className="space-y-4 lg:col-span-2">
           <SectionHeading title="Send a Message" />
           <ContactForm recipientEmail={email} />
         </div>
@@ -37,10 +37,12 @@ export default function ContactPage() {
         <aside className="space-y-4">
           <SectionHeading title="Direct Channels" />
           {hasDirectContact ? (
-            <div className="space-y-4 rounded-lg border border-border bg-surface p-5 text-sm">
+            <div className="space-y-4 border border-border bg-surface p-5 text-sm">
               {email && (
                 <div className="space-y-1">
-                  <p className="font-medium text-foreground">Email</p>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-foreground">
+                    Email
+                  </p>
                   <a
                     href={`mailto:${email}`}
                     className="block break-all text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -52,7 +54,9 @@ export default function ContactPage() {
 
               {siteConfig.socialLinks.length > 0 && (
                 <div className="space-y-2">
-                  <p className="font-medium text-foreground">Profiles</p>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-foreground">
+                    Profiles
+                  </p>
                   <ul className="space-y-1.5">
                     {siteConfig.socialLinks.map((social) => (
                       <li key={social.href}>
@@ -77,7 +81,7 @@ export default function ContactPage() {
               )}
             </div>
           ) : (
-            <div className="rounded-lg border border-border bg-surface p-5 text-sm text-muted-foreground">
+            <div className="border border-border bg-surface p-5 text-sm text-muted-foreground">
               Direct email and social profile links will appear here once added
               to the site configuration.
             </div>

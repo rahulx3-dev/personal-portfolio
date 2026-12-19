@@ -51,12 +51,12 @@ export function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
       <div
         role="region"
         aria-label="Project filters"
-        className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-end"
+        className="flex flex-col gap-4 border border-border bg-surface p-4 sm:flex-row sm:items-end"
       >
         <div className="flex-1 space-y-1.5">
           <label
             htmlFor="project-category-filter"
-            className="block text-sm font-medium text-foreground"
+            className="block text-[11px] font-medium uppercase tracking-[0.12em] text-foreground"
           >
             Category
           </label>
@@ -64,7 +64,7 @@ export function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
             id="project-category-filter"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="h-10 w-full border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             <option value="">All categories</option>
             {categories.map((category) => (
@@ -78,7 +78,7 @@ export function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
         <div className="flex-1 space-y-1.5">
           <label
             htmlFor="project-tech-filter"
-            className="block text-sm font-medium text-foreground"
+            className="block text-[11px] font-medium uppercase tracking-[0.12em] text-foreground"
           >
             Technology
           </label>
@@ -86,7 +86,7 @@ export function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
             id="project-tech-filter"
             value={selectedTechnology}
             onChange={(e) => setSelectedTechnology(e.target.value)}
-            className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="h-10 w-full border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             <option value="">All technologies</option>
             {technologies.map((tech) => (
@@ -101,7 +101,7 @@ export function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-border bg-background px-5 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             Reset filters
           </button>
@@ -118,7 +118,7 @@ export function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-background px-4 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               Reset filters
             </button>
@@ -126,8 +126,8 @@ export function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+          {filteredProjects.map((project, index) => (
+            <ProjectCard key={project.slug} project={project} index={index} />
           ))}
         </div>
       )}

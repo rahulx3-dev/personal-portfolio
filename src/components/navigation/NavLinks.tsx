@@ -35,10 +35,10 @@ export function NavLinks({
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`block rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
+              className={`block px-3 py-2 text-[11px] font-medium uppercase tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
                 active
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "border border-border bg-surface text-foreground"
+                  : "border border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {item.label}
@@ -53,7 +53,7 @@ export function NavLinks({
             target="_blank"
             rel="noopener noreferrer"
             onClick={onNavigate}
-            className="block rounded-md border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="block rounded-full border border-border px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             Resume
           </a>

@@ -16,12 +16,12 @@ export default function ProjectsPage() {
   const allProjects = getAllProjects();
 
   return (
-    <PageContainer className="space-y-10 py-12 sm:py-16">
-      <header className="max-w-2xl space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+    <PageContainer className="space-y-10 border-x border-border py-12 sm:py-16">
+      <header className="max-w-2xl space-y-3 border-b border-border pb-6">
+        <h1 className="font-display text-4xl uppercase tracking-tight text-display-cream sm:text-5xl">
           Projects
         </h1>
-        <p className="text-base text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground sm:text-base">
           A directory of projects, technical problems solved, and systems built.
         </p>
       </header>

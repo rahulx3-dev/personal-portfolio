@@ -11,7 +11,7 @@ export function PageContainer({
 }: PageContainerProps) {
   return (
     <div
-      className={`mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 ${className}`.trim()}
+      className={`mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 ${className}`.trim()}
     >
       {children}
     </div>

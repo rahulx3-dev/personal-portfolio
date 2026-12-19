@@ -21,7 +21,7 @@ const INITIAL_VALUES: ContactFormValues = {
 };
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "w-full border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
 export function ContactForm({ recipientEmail }: ContactFormProps) {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
@@ -77,9 +77,9 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-5 rounded-lg border border-border bg-surface p-6"
+      className="space-y-5 border border-border bg-surface p-6"
     >
-      <div className="rounded-md border border-border bg-background p-3 text-xs leading-5 text-muted-foreground">
+      <div className="border border-border bg-background p-3 text-xs leading-5 text-muted-foreground">
         Automated form delivery is not yet connected to an email provider.
         Submitting validates your message locally without sending an email.
       </div>
@@ -180,7 +180,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
       {status === "validated_not_connected" && (
         <div
           role="status"
-          className="space-y-2 rounded-md border border-border bg-background p-4 text-sm text-foreground"
+          className="space-y-2 border border-border bg-background p-4 text-sm text-foreground"
         >
           <p className="font-medium">
             Form input is valid, but email delivery is not connected yet.
@@ -193,7 +193,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
           {cleanRecipient && (
             <a
               href={buildMailtoHref()}
-              className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+              className="inline-flex h-9 items-center justify-center rounded-full border border-border bg-surface px-4 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               Open in Email Client
             </a>
@@ -204,7 +204,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="inline-flex h-10 items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-accent px-6 text-[11px] font-medium uppercase tracking-[0.12em] text-accent-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
           Validate Message
         </button>

@@ -7,17 +7,21 @@ interface SectionHeadingProps {
     label: string;
     href: string;
   };
+  className?: string;
 }
 
 export function SectionHeading({
   title,
   description,
   action,
+  className = "",
 }: SectionHeadingProps) {
   return (
-    <div className="flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-end sm:justify-between">
+    <div
+      className={`flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-end sm:justify-between ${className}`.trim()}
+    >
       <div className="space-y-1">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+        <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-foreground">
           {title}
         </h2>
         {description && (
@@ -27,7 +31,7 @@ export function SectionHeading({
       {action && (
         <Link
           href={action.href}
-          className="text-sm font-medium text-foreground underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
           {action.label}
         </Link>

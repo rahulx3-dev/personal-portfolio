@@ -39,12 +39,12 @@ export default function AboutPage() {
   const hasAnyContent = hasTextSections || listSections.length > 0;
 
   return (
-    <PageContainer className="space-y-12 py-12 sm:py-16">
-      <header className="max-w-2xl space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+    <PageContainer className="space-y-12 border-x border-border py-12 sm:py-16">
+      <header className="max-w-2xl space-y-3 border-b border-border pb-6">
+        <h1 className="font-display text-4xl uppercase tracking-tight text-display-cream sm:text-5xl">
           About
         </h1>
-        <p className="text-base text-muted-foreground">
+        <p className="text-sm leading-6 text-muted-foreground sm:text-base">
           Background, technical interests, and how I approach building and
           problem-solving.
         </p>
@@ -95,9 +95,9 @@ export default function AboutPage() {
                 {listSections.map((section) => (
                   <div
                     key={section.title}
-                    className="rounded-lg border border-border bg-surface p-5"
+                    className="border border-border bg-surface p-5"
                   >
-                    <h3 className="text-base font-semibold text-foreground">
+                    <h3 className="text-xs font-medium uppercase tracking-[0.12em] text-foreground">
                       {section.title}
                     </h3>
                     <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
@@ -119,13 +119,13 @@ export default function AboutPage() {
       >
         <Link
           href="/projects"
-          className="inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-background px-6 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
           View Projects
         </Link>
         <Link
           href="/contact"
-          className="inline-flex h-10 items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-accent px-6 text-[11px] font-medium uppercase tracking-[0.12em] text-accent-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
         >
           Get in Touch
         </Link>

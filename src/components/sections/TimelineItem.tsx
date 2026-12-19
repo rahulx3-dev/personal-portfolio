@@ -17,24 +17,24 @@ interface TimelineItemProps {
 
 export function TimelineItem({ item, showCategory = true }: TimelineItemProps) {
   return (
-    <article className="rounded-lg border border-border bg-surface p-5">
+    <article className="border border-border bg-surface p-5">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
         <div>
-          <h3 className="text-base font-semibold text-foreground">
+          <h3 className="text-sm font-medium uppercase tracking-[0.08em] text-foreground">
             {item.title}
           </h3>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-0.5 text-sm text-muted-foreground">
             {item.organization}
             {item.location ? ` — ${item.location}` : ""}
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {showCategory && (
-            <span className="rounded border border-border bg-background px-2 py-0.5 font-medium text-foreground">
+            <span className="border border-border bg-background px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.1em] text-foreground">
               {CATEGORY_LABELS[item.category]}
             </span>
           )}
-          <span>{item.period}</span>
+          <span className="font-mono">{item.period}</span>
         </div>
       </div>
 
@@ -58,7 +58,7 @@ export function TimelineItem({ item, showCategory = true }: TimelineItemProps) {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-medium text-foreground underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            className="text-xs font-medium uppercase tracking-[0.1em] text-foreground underline underline-offset-4 hover:text-display-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             View credential or reference
           </a>

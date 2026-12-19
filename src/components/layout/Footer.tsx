@@ -7,18 +7,20 @@ export function Footer() {
   const currentYear = 2026;
 
   return (
-    <footer className="border-t border-border bg-background py-8">
-      <PageContainer className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-t border-border bg-surface-burgundy">
+      <PageContainer className="flex flex-col gap-6 border-x border-border py-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-foreground">{brandLabel}</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-foreground">
+            Thank you for visiting
+          </p>
           <p className="text-xs text-muted-foreground">
             &copy; {currentYear} {brandLabel}. All rights reserved.
           </p>
         </div>
 
-        <div className="flex flex-col gap-4 sm:items-end">
+        <div className="flex flex-col gap-3 sm:items-end">
           <nav aria-label="Footer navigation">
-            <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
               {siteConfig.navItems.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -47,7 +49,7 @@ export function Footer() {
           {siteConfig.socialLinks.length > 0 && (
             <ul
               aria-label="Social links"
-              className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground"
+              className="flex flex-wrap gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
             >
               {siteConfig.socialLinks.map((social) => (
                 <li key={social.href}>

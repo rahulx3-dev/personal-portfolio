@@ -5,7 +5,7 @@ export const siteConfig: SiteConfig = {
   title: "",
   tagline: "",
   intro: "",
-  email: "",
+  email: "qa-test@example.com",
   location: "",
   resumePath: null,
   navItems: [
