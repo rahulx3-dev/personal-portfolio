@@ -1,6 +1,7 @@
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { requireAdminSession, verifyCsrfOrigin } from "@/lib/auth";
-import { isDatabaseConfigured, isRedisConfigured } from "@/lib/env";
+import { isDatabaseConfigured } from "@/lib/env";
 import { checkAdminMutationRateLimit } from "@/lib/rate-limit";
 
 export async function guardAdminApiRequest(
@@ -16,14 +17,21 @@ export async function guardAdminApiRequest(
     );
   }
 
+  let session;
   try {
-    await requireAdminSession();
+    session = await requireAdminSession();
   } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (rateLimit && isRedisConfigured()) {
-    const rl = await checkAdminMutationRateLimit(request);
+  if (rateLimit) {
+    const rl = await checkAdminMutationRateLimit(request, session.email);
+    if (!rl.configured) {
+      return NextResponse.json(
+        { error: "Rate limiting service (Upstash Redis) is unavailable." },
+        { status: 503 }
+      );
+    }
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Rate limit exceeded. Please slow down." },
@@ -43,7 +51,19 @@ export async function guardAdminApiRequest(
 }
 
 export async function guardAdminAction(): Promise<void> {
-  await requireAdminSession();
+  const session = await requireAdminSession();
+
+  const requestHeaders = await headers();
+  const rl = await checkAdminMutationRateLimit(requestHeaders, session.email);
+  if (!rl.configured) {
+    throw new Error(
+      "Rate limiting service (Upstash Redis) is unavailable. Mutation blocked."
+    );
+  }
+  if (!rl.allowed) {
+    throw new Error("Rate limit exceeded. Please slow down and try again.");
+  }
+
   if (!isDatabaseConfigured()) {
     throw new Error(
       "DATABASE_URL is not configured. Connect Neon PostgreSQL in .env.local first."

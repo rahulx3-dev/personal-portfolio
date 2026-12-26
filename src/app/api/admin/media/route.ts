@@ -7,6 +7,8 @@ import { revalidatePortfolioContent } from "@/lib/cache";
 import { isBlobConfigured } from "@/lib/env";
 import {
   deleteBlobAsset,
+  MAX_IMAGE_BYTES,
+  MAX_PDF_BYTES,
   type MediaKind,
   uploadBlobAsset,
   validateFileContent,
@@ -54,6 +56,42 @@ export async function POST(request: Request) {
   const replaceAssetId = String(formData.get("replaceAssetId") || "").trim();
 
   const expectedCategory = kind === "resume" ? "pdf" : "image";
+  const maxBytes =
+    expectedCategory === "pdf" ? MAX_PDF_BYTES : MAX_IMAGE_BYTES;
+
+  if (file.size === 0) {
+    return NextResponse.json(
+      { error: "Uploaded file is empty." },
+      { status: 400 }
+    );
+  }
+
+  if (file.size > maxBytes) {
+    const limitMb = Math.round(maxBytes / (1024 * 1024));
+    return NextResponse.json(
+      {
+        error: `File exceeds maximum allowed size of ${limitMb} MB.`,
+      },
+      { status: 400 }
+    );
+  }
+
+  const db = getDb();
+  let existingToReplace: typeof mediaAssets.$inferSelect | undefined;
+  if (replaceAssetId) {
+    const existingRows = await db
+      .select()
+      .from(mediaAssets)
+      .where(eq(mediaAssets.id, replaceAssetId));
+    if (!existingRows[0]) {
+      return NextResponse.json(
+        { error: "Target media asset to replace was not found." },
+        { status: 404 }
+      );
+    }
+    existingToReplace = existingRows[0];
+  }
+
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
 
@@ -67,35 +105,34 @@ export async function POST(request: Request) {
     );
   }
 
+  let uploadedBlobUrl: string | null = null;
   try {
     const blob = await uploadBlobAsset(validated, file.name, kind);
-    const db = getDb();
+    uploadedBlobUrl = blob.url;
 
-    if (replaceAssetId) {
-      const existing = await db
-        .select()
-        .from(mediaAssets)
-        .where(eq(mediaAssets.id, replaceAssetId));
+    if (existingToReplace) {
+      const [updated] = await db
+        .update(mediaAssets)
+        .set({
+          url: blob.url,
+          pathname: blob.pathname,
+          filename: file.name,
+          mimeType: validated.mimeType,
+          sizeBytes: validated.sizeBytes,
+          altText: altText || existingToReplace.altText,
+          kind,
+        })
+        .where(eq(mediaAssets.id, existingToReplace.id))
+        .returning();
 
-      if (existing[0]) {
-        const [updated] = await db
-          .update(mediaAssets)
-          .set({
-            url: blob.url,
-            pathname: blob.pathname,
-            filename: file.name,
-            mimeType: validated.mimeType,
-            sizeBytes: validated.sizeBytes,
-            altText: altText || existing[0].altText,
-            kind,
-          })
-          .where(eq(mediaAssets.id, replaceAssetId))
-          .returning();
-
-        await deleteBlobAsset(existing[0].url);
-        revalidatePortfolioContent(["/admin/media"]);
-        return NextResponse.json({ asset: updated });
+      try {
+        await deleteBlobAsset(existingToReplace.url);
+      } catch {
+        // Replacement succeeded; old blob cleanup failure should not undo replacement
       }
+
+      revalidatePortfolioContent(["/admin/media"]);
+      return NextResponse.json({ asset: updated });
     }
 
     const [created] = await db
@@ -114,6 +151,13 @@ export async function POST(request: Request) {
     revalidatePortfolioContent(["/admin/media"]);
     return NextResponse.json({ asset: created }, { status: 201 });
   } catch (err) {
+    if (uploadedBlobUrl) {
+      try {
+        await deleteBlobAsset(uploadedBlobUrl);
+      } catch {
+        // Best-effort cleanup of newly uploaded orphaned blob
+      }
+    }
     return NextResponse.json(
       {
         error:

@@ -45,46 +45,68 @@ function getMutationLimiter(): Ratelimit {
   return cachedMutationLimiter;
 }
 
-export function getClientIp(request: Request): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
-    if (first) return first;
+export function getClientIp(source: Request | Headers): string {
+  const hdrs = source instanceof Headers ? source : source.headers;
+
+  const isVercel = process.env.VERCEL === "1";
+  const isTrustedProxy = process.env.TRUST_PROXY === "true";
+
+  if (isVercel) {
+    const vercelIp = hdrs.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+    if (vercelIp) return vercelIp;
   }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "unknown";
+
+  if (isVercel || isTrustedProxy) {
+    const forwardedFor = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim();
+    if (forwardedFor) return forwardedFor;
+
+    const realIp = hdrs.get("x-real-ip")?.trim();
+    if (realIp) return realIp;
+  }
+
+  return "untrusted-proxy";
 }
 
 export async function checkLoginRateLimit(
-  request: Request
+  source: Request | Headers
 ): Promise<RateLimitResult> {
   if (!isRedisConfigured()) {
     return { configured: false, allowed: false, remaining: 0, reset: 0 };
   }
 
-  const ip = getClientIp(request);
-  const res = await getLoginLimiter().limit(ip);
-  return {
-    configured: true,
-    allowed: res.success,
-    remaining: res.remaining,
-    reset: res.reset,
-  };
+  try {
+    const ip = getClientIp(source);
+    const res = await getLoginLimiter().limit(ip);
+    return {
+      configured: true,
+      allowed: res.success,
+      remaining: res.remaining,
+      reset: res.reset,
+    };
+  } catch {
+    return { configured: false, allowed: false, remaining: 0, reset: 0 };
+  }
 }
 
 export async function checkAdminMutationRateLimit(
-  request: Request
+  source: Request | Headers,
+  adminEmail?: string
 ): Promise<RateLimitResult> {
   if (!isRedisConfigured()) {
     return { configured: false, allowed: false, remaining: 0, reset: 0 };
   }
 
-  const ip = getClientIp(request);
-  const res = await getMutationLimiter().limit(ip);
-  return {
-    configured: true,
-    allowed: res.success,
-    remaining: res.remaining,
-    reset: res.reset,
-  };
+  try {
+    const ip = getClientIp(source);
+    const key = adminEmail ? `${adminEmail.toLowerCase()}:${ip}` : ip;
+    const res = await getMutationLimiter().limit(key);
+    return {
+      configured: true,
+      allowed: res.success,
+      remaining: res.remaining,
+      reset: res.reset,
+    };
+  } catch {
+    return { configured: false, allowed: false, remaining: 0, reset: 0 };
+  }
 }
