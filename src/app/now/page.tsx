@@ -3,27 +3,28 @@ import Link from "next/link";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { nowContent } from "@/data/now";
-import { siteConfig } from "@/data/site";
+import { getPublicNowItems, getPublicProfile } from "@/lib/public-data";
 
-export const metadata: Metadata = {
-  title: siteConfig.name.trim()
-    ? `Now | ${siteConfig.name}`
-    : "Now | Personal Portfolio",
-  description:
-    "Current learning, technologies being explored, active projects, and goals.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getPublicProfile();
+  return {
+    title: site.name.trim()
+      ? `Now | ${site.name}`
+      : "Now | Personal Portfolio",
+    description:
+      "Current learning, technologies being explored, active projects, and goals.",
+  };
+}
 
-export default function NowPage() {
+export default async function NowPage() {
+  const nowGrouped = await getPublicNowItems();
+
   const sections = [
-    { title: "Projects Under Development", items: nowContent.activeProjects },
-    { title: "Current Learning", items: nowContent.learning },
-    {
-      title: "Technologies Exploring",
-      items: nowContent.exploringTechnologies,
-    },
-    { title: "Areas of Interest", items: nowContent.interests },
-    { title: "Current Goals", items: nowContent.goals },
+    { title: "Projects Under Development", items: nowGrouped.building ?? [] },
+    { title: "Current Learning", items: nowGrouped.learning ?? [] },
+    { title: "Technologies Exploring", items: nowGrouped.exploring ?? [] },
+    { title: "Areas of Interest", items: nowGrouped.interests ?? [] },
+    { title: "Current Goals", items: nowGrouped.goals ?? [] },
   ].filter((section) => section.items.length > 0);
 
   return (
@@ -35,17 +36,12 @@ export default function NowPage() {
         <p className="text-base text-muted-foreground">
           A snapshot of what I am currently learning, building, and focusing on.
         </p>
-        {nowContent.lastUpdated?.trim() && (
-          <p className="text-xs font-mono text-muted-foreground">
-            Last updated: {nowContent.lastUpdated}
-          </p>
-        )}
       </header>
 
       {sections.length === 0 ? (
         <EmptyState
           title="Current focus not added yet"
-          description="Learning activities, active projects, and current goals will appear here once updated."
+          description="Learning activities, active projects, and current goals will appear here once published."
           action={{ label: "Back to Home", href: "/" }}
         />
       ) : (

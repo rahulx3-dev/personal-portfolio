@@ -4,20 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { ProjectCard } from "@/components/sections/ProjectCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { siteConfig } from "@/data/site";
-import {
-  getProjectBySlug,
-  getRelatedProjects,
-  PROJECT_STATUS_LABELS,
-} from "@/lib/projects";
+import { PROJECT_STATUS_LABELS } from "@/lib/projects";
+import { getPublicProfile, getPublicProjectBySlug } from "@/lib/public-data";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const [project, { site }] = await Promise.all([
+    getPublicProjectBySlug(slug),
+    getPublicProfile(),
+  ]);
 
   if (!project) {
     return {
@@ -26,8 +24,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: siteConfig.name.trim()
-      ? `${project.title} | ${siteConfig.name}`
+    title: site.name.trim()
+      ? `${project.title} | ${site.name}`
       : `${project.title} | Projects`,
     description: project.shortDescription,
   };
@@ -39,15 +37,14 @@ async function ProjectDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await getPublicProjectBySlug(slug);
 
   if (!project) {
     notFound();
   }
 
-  const relatedProjects = getRelatedProjects(project);
-
   const textSections = [
+    { title: "Overview", body: project.detailedOverview },
     { title: "Problem Statement", body: project.problemStatement },
     { title: "Objective", body: project.objective },
     { title: "Proposed Solution & Approach", body: project.proposedSolution },
@@ -143,6 +140,38 @@ async function ProjectDetailContent({
         </section>
       )}
 
+      {project.languages && project.languages.length > 0 && (
+        <section className="space-y-4">
+          <SectionHeading title="Programming Languages" />
+          <ul className="flex flex-wrap gap-2">
+            {project.languages.map((lang) => (
+              <li
+                key={lang}
+                className="rounded-md border border-border bg-surface px-3 py-1 text-sm font-medium text-foreground"
+              >
+                {lang}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {project.aiToolsUsed && project.aiToolsUsed.length > 0 && (
+        <section className="space-y-4">
+          <SectionHeading title="AI Tools Used" />
+          <ul className="flex flex-wrap gap-2">
+            {project.aiToolsUsed.map((tool) => (
+              <li
+                key={tool}
+                className="rounded-md border border-border bg-surface px-3 py-1 text-sm font-medium text-foreground"
+              >
+                {tool}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {textSections.map((section) => (
         <section key={section.title} className="max-w-3xl space-y-4">
           <SectionHeading title={section.title} />
@@ -162,18 +191,6 @@ async function ProjectDetailContent({
           </ul>
         </section>
       )}
-
-      {project.implementationDetails &&
-        project.implementationDetails.length > 0 && (
-          <section className="max-w-3xl space-y-4">
-            <SectionHeading title="Implementation Details" />
-            <ul className="list-disc space-y-2 pl-5 text-base text-muted-foreground">
-              {project.implementationDetails.map((detail) => (
-                <li key={detail}>{detail}</li>
-              ))}
-            </ul>
-          </section>
-        )}
 
       {project.challenges && project.challenges.length > 0 && (
         <section className="space-y-5">
@@ -218,17 +235,6 @@ async function ProjectDetailContent({
                   </figcaption>
                 )}
               </figure>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {relatedProjects.length > 0 && (
-        <section className="space-y-6">
-          <SectionHeading title="Related Projects" />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {relatedProjects.map((related) => (
-              <ProjectCard key={related.slug} project={related} />
             ))}
           </div>
         </section>

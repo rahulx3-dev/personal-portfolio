@@ -2,19 +2,23 @@ import type { Metadata } from "next";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { ContactForm } from "@/components/sections/ContactForm";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { siteConfig } from "@/data/site";
+import { getPublicProfile } from "@/lib/public-data";
 
-export const metadata: Metadata = {
-  title: siteConfig.name.trim()
-    ? `Contact | ${siteConfig.name}`
-    : "Contact | Personal Portfolio",
-  description:
-    "Get in touch for collaborations, technical discussions, or opportunities.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getPublicProfile();
+  return {
+    title: site.name.trim()
+      ? `Contact | ${site.name}`
+      : "Contact | Personal Portfolio",
+    description:
+      "Get in touch for collaborations, technical discussions, or opportunities.",
+  };
+}
 
-export default function ContactPage() {
-  const email = siteConfig.email.trim();
-  const hasDirectContact = Boolean(email || siteConfig.socialLinks.length > 0);
+export default async function ContactPage() {
+  const { site, contactIntro } = await getPublicProfile();
+  const email = site.email.trim();
+  const hasDirectContact = Boolean(email || site.socialLinks.length > 0);
 
   return (
     <PageContainer className="space-y-12 py-12 sm:py-16">
@@ -23,13 +27,13 @@ export default function ContactPage() {
           Contact
         </h1>
         <p className="text-base text-muted-foreground">
-          Reach out for project collaborations, opportunities, or technical
-          discussions.
+          {contactIntro.trim() ||
+            "Reach out for project collaborations, opportunities, or technical discussions."}
         </p>
       </header>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-4">
+        <div className="space-y-4 lg:col-span-2">
           <SectionHeading title="Send a Message" />
           <ContactForm recipientEmail={email} />
         </div>
@@ -50,11 +54,11 @@ export default function ContactPage() {
                 </div>
               )}
 
-              {siteConfig.socialLinks.length > 0 && (
+              {site.socialLinks.length > 0 && (
                 <div className="space-y-2">
                   <p className="font-medium text-foreground">Profiles</p>
                   <ul className="space-y-1.5">
-                    {siteConfig.socialLinks.map((social) => (
+                    {site.socialLinks.map((social) => (
                       <li key={social.href}>
                         <a
                           href={social.href}
@@ -79,7 +83,7 @@ export default function ContactPage() {
           ) : (
             <div className="rounded-lg border border-border bg-surface p-5 text-sm text-muted-foreground">
               Direct email and social profile links will appear here once added
-              to the site configuration.
+              in the portfolio CMS.
             </div>
           )}
         </aside>

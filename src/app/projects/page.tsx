@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { ProjectsBrowser } from "@/components/sections/ProjectsBrowser";
-import { getAllProjects } from "@/lib/projects";
-import { siteConfig } from "@/data/site";
+import { getPublicProfile, getPublicProjects } from "@/lib/public-data";
 
-export const metadata: Metadata = {
-  title: siteConfig.name.trim()
-    ? `Projects | ${siteConfig.name}`
-    : "Projects | Personal Portfolio",
-  description:
-    "Explore projects, technologies used, architecture, and implementation details.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getPublicProfile();
+  return {
+    title: site.name.trim()
+      ? `Projects | ${site.name}`
+      : "Projects | Personal Portfolio",
+    description:
+      "Explore projects, technologies used, architecture, and implementation details.",
+  };
+}
 
-export default function ProjectsPage() {
-  const allProjects = getAllProjects();
+export default async function ProjectsPage() {
+  const allProjects = await getPublicProjects();
 
   return (
     <PageContainer className="space-y-10 py-12 sm:py-16">

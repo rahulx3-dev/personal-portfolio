@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
-import { siteConfig } from "@/data/site";
+import { getPublicProfile } from "@/lib/public-data";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,23 +17,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteTitle = siteConfig.name.trim()
-  ? `${siteConfig.name} | Portfolio`
-  : "Personal Portfolio";
+export async function generateMetadata(): Promise<Metadata> {
+  const { site, websiteTitle, websiteDescription } = await getPublicProfile();
 
-const siteDescription =
-  siteConfig.tagline.trim() || "Personal developer portfolio website.";
+  const title =
+    websiteTitle.trim() ||
+    (site.name.trim() ? `${site.name} | Portfolio` : "Personal Portfolio");
+  const description =
+    websiteDescription.trim() ||
+    site.tagline.trim() ||
+    "Personal developer portfolio website.";
 
-export const metadata: Metadata = {
-  title: siteTitle,
-  description: siteDescription,
-  openGraph: {
-    title: siteTitle,
-    description: siteDescription,
-    type: "website",
-    locale: "en_US",
-  },
-};
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: "en_US",
+    },
+  };
+}
 
 const themeInitScript = `
 (function () {
@@ -58,11 +64,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <ThemeProvider>
-          <Header />
+          <Suspense fallback={<div className="h-16 border-b border-border" />}>
+            <Header />
+          </Suspense>
           <main id="main-content" className="flex-1">
             {children}
           </main>
-          <Footer />
+          <Suspense fallback={<div className="h-20 border-t border-border" />}>
+            <Footer />
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

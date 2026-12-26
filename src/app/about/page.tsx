@@ -1,110 +1,112 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { aboutContent } from "@/data/about";
-import { siteConfig } from "@/data/site";
+import {
+  getPublicProfile,
+  getPublicTechnicalKnowledge,
+} from "@/lib/public-data";
 
-export const metadata: Metadata = {
-  title: siteConfig.name.trim()
-    ? `About | ${siteConfig.name}`
-    : "About | Personal Portfolio",
-  description:
-    "Background, interests, education, and problem-solving approach.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getPublicProfile();
+  return {
+    title: site.name.trim()
+      ? `About | ${site.name}`
+      : "About | Personal Portfolio",
+    description:
+      "Background, interests, education, and problem-solving approach.",
+  };
+}
 
-export default function AboutPage() {
-  const hasTextSections = Boolean(
-    aboutContent.introduction.trim() ||
-      aboutContent.educationSummary?.trim() ||
-      aboutContent.problemSolvingApproach.trim()
+export default async function AboutPage() {
+  const [profile, knowledgeItems] = await Promise.all([
+    getPublicProfile(),
+    getPublicTechnicalKnowledge(),
+  ]);
+
+  const introText = profile.extendedBio.trim() || profile.site.intro.trim();
+  const hasAnyContent = Boolean(
+    introText ||
+      profile.professionalInterests.length > 0 ||
+      knowledgeItems.length > 0
   );
-
-  const listSections = [
-    {
-      title: "Professional Interests",
-      items: aboutContent.professionalInterests,
-    },
-    {
-      title: "Technical Interests",
-      items: aboutContent.technicalInterests,
-    },
-    {
-      title: "Areas to Explore Next",
-      items: aboutContent.exploringNext,
-    },
-  ].filter((section) => section.items.length > 0);
-
-  const hasAnyContent = hasTextSections || listSections.length > 0;
 
   return (
     <PageContainer className="space-y-12 py-12 sm:py-16">
-      <header className="max-w-2xl space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          About
-        </h1>
-        <p className="text-base text-muted-foreground">
-          Background, technical interests, and how I approach building and
-          problem-solving.
-        </p>
+      <header className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="max-w-2xl space-y-3">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            About
+          </h1>
+          <p className="text-base text-muted-foreground">
+            Background, technical interests, and how I approach building and
+            problem-solving.
+          </p>
+        </div>
+
+        {profile.profilePhoto && (
+          <div className="h-28 w-28 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+            <Image
+              src={profile.profilePhoto.src}
+              alt={profile.profilePhoto.alt}
+              width={224}
+              height={224}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
       </header>
 
       {!hasAnyContent ? (
         <EmptyState
           title="About information not added yet"
-          description="Personal introduction, education, and interests will appear here once added."
+          description="Personal introduction, education, and interests will appear here once published."
           action={{ label: "Back to Home", href: "/" }}
         />
       ) : (
         <div className="space-y-12">
-          {aboutContent.introduction.trim() && (
+          {introText && (
             <section className="max-w-3xl space-y-4">
-              <SectionHeading title="Introduction" />
+              <SectionHeading title="Biography" />
               <p className="whitespace-pre-line text-base leading-7 text-muted-foreground">
-                {aboutContent.introduction}
+                {introText}
               </p>
             </section>
           )}
 
-          {aboutContent.educationSummary?.trim() && (
+          {profile.professionalInterests.length > 0 && (
             <section className="max-w-3xl space-y-4">
-              <SectionHeading
-                title="Education"
-                action={{ label: "View Experience", href: "/experience" }}
-              />
-              <p className="whitespace-pre-line text-base leading-7 text-muted-foreground">
-                {aboutContent.educationSummary}
-              </p>
+              <SectionHeading title="Professional Interests" />
+              <ul className="list-disc space-y-1.5 pl-5 text-base text-muted-foreground">
+                {profile.professionalInterests.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </section>
           )}
 
-          {aboutContent.problemSolvingApproach.trim() && (
-            <section className="max-w-3xl space-y-4">
-              <SectionHeading title="Approach to Learning & Problem-Solving" />
-              <p className="whitespace-pre-line text-base leading-7 text-muted-foreground">
-                {aboutContent.problemSolvingApproach}
-              </p>
-            </section>
-          )}
-
-          {listSections.length > 0 && (
+          {knowledgeItems.length > 0 && (
             <section className="space-y-6">
-              <SectionHeading title="Interests & Exploration" />
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {listSections.map((section) => (
+              <SectionHeading title="Technical Knowledge & Capabilities" />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {knowledgeItems.map((item) => (
                   <div
-                    key={section.title}
-                    className="rounded-lg border border-border bg-surface p-5"
+                    key={item.id}
+                    className="rounded-lg border border-border bg-surface p-5 space-y-1.5"
                   >
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {item.category}
+                    </p>
                     <h3 className="text-base font-semibold text-foreground">
-                      {section.title}
+                      {item.title}
                     </h3>
-                    <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-                      {section.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
+                    {item.description && (
+                      <p className="text-sm leading-6 text-muted-foreground">
+                        {item.description}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

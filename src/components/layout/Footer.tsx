@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { siteConfig } from "@/data/site";
+import { getPublicProfile } from "@/lib/public-data";
 
-export function Footer() {
-  const brandLabel = siteConfig.name.trim() || "Portfolio";
+export async function Footer() {
+  const { site } = await getPublicProfile();
+  const brandLabel = site.name.trim() || "Portfolio";
   const currentYear = 2026;
 
   return (
@@ -19,7 +20,7 @@ export function Footer() {
         <div className="flex flex-col gap-4 sm:items-end">
           <nav aria-label="Footer navigation">
             <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              {siteConfig.navItems.map((item) => (
+              {site.navItems.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -29,10 +30,10 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
-              {siteConfig.resumePath && (
+              {site.resumePath && (
                 <li>
                   <a
-                    href={siteConfig.resumePath}
+                    href={site.resumePath}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -44,12 +45,12 @@ export function Footer() {
             </ul>
           </nav>
 
-          {siteConfig.socialLinks.length > 0 && (
+          {site.socialLinks.length > 0 && (
             <ul
               aria-label="Social links"
               className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground"
             >
-              {siteConfig.socialLinks.map((social) => (
+              {site.socialLinks.map((social) => (
                 <li key={social.href}>
                   <a
                     href={social.href}

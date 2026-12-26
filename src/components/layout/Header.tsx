@@ -4,10 +4,11 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { MobileMenu } from "@/components/navigation/MobileMenu";
 import { NavLinks } from "@/components/navigation/NavLinks";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { siteConfig } from "@/data/site";
+import { getPublicProfile } from "@/lib/public-data";
 
-export function Header() {
-  const brandLabel = siteConfig.name.trim() || "Portfolio";
+export async function Header() {
+  const { site } = await getPublicProfile();
+  const brandLabel = site.name.trim() || "Portfolio";
 
   return (
     <header className="relative border-b border-border bg-background">
@@ -31,14 +32,14 @@ export function Header() {
           className="hidden md:flex md:items-center"
         >
           <Suspense fallback={<div className="h-9" />}>
-            <NavLinks orientation="horizontal" />
+            <NavLinks orientation="horizontal" resumePath={site.resumePath} />
           </Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Suspense fallback={null}>
-            <MobileMenu />
+            <MobileMenu resumePath={site.resumePath} />
           </Suspense>
         </div>
       </PageContainer>

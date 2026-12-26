@@ -6,11 +6,13 @@ import { siteConfig } from "@/data/site";
 
 interface NavLinksProps {
   orientation?: "horizontal" | "vertical";
+  resumePath?: string | null;
   onNavigate?: () => void;
 }
 
 export function NavLinks({
   orientation = "horizontal",
+  resumePath,
   onNavigate,
 }: NavLinksProps) {
   const pathname = usePathname();
@@ -46,10 +48,10 @@ export function NavLinks({
           </li>
         );
       })}
-      {siteConfig.resumePath && (
+      {(resumePath ?? siteConfig.resumePath) && (
         <li>
           <a
-            href={siteConfig.resumePath}
+            href={resumePath ?? siteConfig.resumePath ?? "#"}
             target="_blank"
             rel="noopener noreferrer"
             onClick={onNavigate}

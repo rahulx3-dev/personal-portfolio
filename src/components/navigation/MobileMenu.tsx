@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NavLinks } from "@/components/navigation/NavLinks";
 
-export function MobileMenu() {
+export function MobileMenu({ resumePath }: { resumePath?: string | null }) {
   const pathname = usePathname();
   const [openPathname, setOpenPathname] = useState<string | null>(null);
   const isOpen = openPathname === pathname;
@@ -43,6 +43,7 @@ export function MobileMenu() {
         >
           <NavLinks
             orientation="vertical"
+            resumePath={resumePath}
             onNavigate={() => setOpenPathname(null)}
           />
         </nav>

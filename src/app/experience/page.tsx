@@ -4,17 +4,19 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { TimelineItem } from "@/components/sections/TimelineItem";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { experienceItems } from "@/data/experience";
-import { siteConfig } from "@/data/site";
+import { getPublicExperience, getPublicProfile } from "@/lib/public-data";
 import type { ExperienceCategory } from "@/types/portfolio";
 
-export const metadata: Metadata = {
-  title: siteConfig.name.trim()
-    ? `Experience | ${siteConfig.name}`
-    : "Experience | Personal Portfolio",
-  description:
-    "Education, work experience, internships, hackathons, certifications, and achievements.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getPublicProfile();
+  return {
+    title: site.name.trim()
+      ? `Experience | ${site.name}`
+      : "Experience | Personal Portfolio",
+    description:
+      "Education, work experience, internships, hackathons, certifications, and achievements.",
+  };
+}
 
 const EXPERIENCE_SECTIONS: {
   category: ExperienceCategory;
@@ -29,7 +31,12 @@ const EXPERIENCE_SECTIONS: {
   { category: "activity", title: "Other Activities" },
 ];
 
-export default function ExperiencePage() {
+export default async function ExperiencePage() {
+  const [experienceItems, { site }] = await Promise.all([
+    getPublicExperience(),
+    getPublicProfile(),
+  ]);
+
   const groupedSections = EXPERIENCE_SECTIONS.map((section) => ({
     ...section,
     items: experienceItems.filter((item) => item.category === section.category),
@@ -48,9 +55,9 @@ export default function ExperiencePage() {
           </p>
         </div>
 
-        {siteConfig.resumePath && (
+        {site.resumePath && (
           <a
-            href={siteConfig.resumePath}
+            href={site.resumePath}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
@@ -63,7 +70,7 @@ export default function ExperiencePage() {
       {groupedSections.length === 0 ? (
         <EmptyState
           title="No experience entries added yet"
-          description="Education, internships, work experience, and achievements will appear here once added."
+          description="Education, internships, work experience, and achievements will appear here once published."
           action={{ label: "Back to Home", href: "/" }}
         />
       ) : (
